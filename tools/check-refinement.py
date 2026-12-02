@@ -16,7 +16,7 @@ catalog=json.loads((r/'content/projects.json').read_text())
 overviews={x['parent'] for x in catalog if x.get('parent')}
 listed=[x for x in catalog if x['id'] not in overviews]
 assert overviews=={'fiftyflowers'}, 'Only FiftyFlowers has an overview page above its products'
-assert len(p.projects)==len(listed)==21, 'The directory lists every product once; a company overview is not repeated as a card'
+assert len(p.projects)==len(listed)==20, 'The directory lists every product once; a company overview is not repeated as a card'
 assert p.features==['fiftyflowers','till','create-spaces','engineering-platform'], 'Featured work must remain separate from the complete directory'
 assert (r/'dist/assets/js/motion.js').exists(), 'Release must include motion module'
 assert len(gzip.compress((r/'dist/assets/js/motion.js').read_bytes()))<=35000, 'Motion exceeds transfer budget'
@@ -32,7 +32,7 @@ assert home.count('href="/fiftyflowers/"')>=1, 'The company overview stays reach
 # The collection runs loosely in order of creation, newest first, and the games close it.
 months=lambda x:int(x['created'][:4])*12+int(x['created'][5:7])
 games=[x for x in listed if x.get('game')]; rest=[x for x in listed if not x.get('game')]
-assert listed==rest+games and [x['id'] for x in games]==['ai-arena','lunar-base','pacman'], 'The games close the collection'
+assert listed==rest+games and [x['id'] for x in games]==['lunar-base','pacman'], 'The games close the collection'
 assert all(months(b)-months(a)<=3 for i,a in enumerate(rest) for b in rest[i+1:]), 'A card sits ahead of one that is more than three months newer'
 assert all(months(a)>=months(b) for a,b in zip(games,games[1:])), 'The games run newest first'
 company=lambda x:x.get('parent') or x['id']
@@ -85,7 +85,7 @@ for pid in ['till','create-spaces','engineering-platform']:
 print('PASS: verified brand art and reviewed selected-work screenshots retain dimensions and captions')
 
 # Keep requested editorial order and gallery sources reliable as the collection grows.
-expected=['fiftyflowers', 'create-spaces', 'fiftyflowers-diy-migration', 'engineering-platform', 'fiftyflowers-second-brain', 'fiftyflowers-content-engine', 'ai-media-manager', 'fiftyflowers-image-studio', 'axiom', 'fiftyflowers-proposal-manager', 'fiftyflowers-support-ai', 'till', 'fiftyflowers-storefront-requests', 'sitesift', 'fiftyflowers-shopping-assistant', 'ai-travel-companion', 'client-portal', 'alpha-seo', 'machine-learning-visualization', 'ai-arena', 'lunar-base', 'pacman']
+expected=['fiftyflowers', 'create-spaces', 'fiftyflowers-diy-migration', 'engineering-platform', 'fiftyflowers-second-brain', 'fiftyflowers-content-engine', 'ai-media-manager', 'fiftyflowers-image-studio', 'axiom', 'fiftyflowers-proposal-manager', 'fiftyflowers-support-ai', 'till', 'fiftyflowers-storefront-requests', 'sitesift', 'fiftyflowers-shopping-assistant', 'ai-travel-companion', 'client-portal', 'alpha-seo', 'machine-learning-visualization', 'lunar-base', 'pacman']
 assert [x['id'] for x in items]==expected, 'Requested directory order changed'
 import sys
 sys.path.insert(0,str(r/'tools'))
